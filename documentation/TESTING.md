@@ -12,7 +12,7 @@ Uji integrasi menyalakan mesin Python yang sesungguhnya dan menjalankan alur dar
 
 ## Video uji
 
-Folder `samples` berisi tujuh video yang gambarnya dihitung seluruhnya oleh `python-engine/tests/synth.py`, tanpa materi pihak ketiga, dan dirilis sebagai CC0. Semuanya 640×360 pada 25 fps.
+Folder `samples` berisi tujuh video yang gambarnya dihitung seluruhnya oleh `python-engine/tests/synth.py`, tanpa materi pihak ketiga, dan dirilis sebagai CC0. Semuanya 640×360 pada 25 fps. Uji kebenaran membaca berkas ini apa adanya dan tidak meng-encode ulang, karena versi FFmpeg yang berbeda menghasilkan piksel yang berbeda.
 
 | Berkas | Manipulasi yang diketahui | Hasil yang disyaratkan uji |
 |---|---|---|
@@ -30,7 +30,7 @@ Lingkungan: Ubuntu 24.04, PHP 8.3.6, Python 3.13, FFmpeg 6.1, MariaDB 10.11.
 
 | Rangkaian | Hasil |
 |---|---|
-| Mesin Python (52 uji) | Lulus |
+| Mesin Python (53 uji) | Lulus |
 | Laravel Feature (33 uji, 240 pemeriksaan) | Lulus |
 | Integrasi Laravel–Python (3 uji, 51 pemeriksaan) | Lulus |
 | Alur penuh lewat Chrome dengan tiga peran di MariaDB | Lulus, tanpa galat konsol |

@@ -20,8 +20,15 @@ def root(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def videos(root):
+    """Video acuan diambil dari folder samples, bukan di-encode ulang: versi encoder yang berbeda menghasilkan
+    piksel yang berbeda, sedangkan uji kebenaran menuntut masukan yang sama di semua mesin."""
+    import shutil
+
     import synth
-    return {make.__name__: make(root / "videos") for make in synth.ALL}
+    source = Path(__file__).resolve().parents[2] / "samples"
+    (root / "videos").mkdir()
+    files = sorted(source.glob("0*.m*"))
+    return {make.__name__: Path(shutil.copy(file, root / "videos")) for make, file in zip(synth.ALL, files, strict=True)}
 
 
 @pytest.fixture(scope="session")

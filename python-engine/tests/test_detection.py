@@ -68,6 +68,22 @@ def test_splice_found_without_visual_jump(root, videos, monkeypatch):
     assert [f["start_frame"] for f in splice] == [100] and {"noise", "bitrate"} <= set(splice[0]["metrics"]["signs"])
 
 
+def test_weaker_noise_shift_is_detected_but_steady_noise_is_not():
+    """Deret noise sungguhan dari video uji yang di-encode FFmpeg 8: perubahannya lebih lemah, tetapi nisbahnya hampir dua kali."""
+    from analyzers import appearance
+    from analyzers.temporal import Clock
+    values = np.array([1.29, 0.87, 0.82, 0.83, 0.88, 0.87, 0.85, 0.76, 0.59, 0.43, 0.44, 0.45, 0.45, 0.48, 0.47, 0.47, 0.45])
+    frames = {"count": 200, "pts": np.arange(200) / 25}
+    scan = {"n": 200, "mad": np.where(np.arange(200) == 100, 4.0, 2.0)}
+    scene = [{"start_frame": 0}]
+
+    def shifts(noise):
+        native = {"frame": np.arange(17) * 12, "noise": noise, "every": 12}
+        return [f["start_frame"] for f in appearance.noise(native, frames, scene, scan, Clock(frames, 1))[0]]
+    assert shifts(values) == [100]
+    assert shifts(np.full(17, 0.85) + np.tile([0.05, -0.05], 9)[:17]) == []
+
+
 def test_insertion(results):
     hit = found(results("inserted"), "frame_insertion")
     assert [(f["start_frame"], f["end_frame"]) for f in hit] == [(90, 93)]

@@ -96,7 +96,7 @@ def audio_cut(folder):
     return encode(folder / "04_audio_terpotong.mkv", scene(200), a, audio_codec="pcm_s16le")
 
 
-def compression_change(folder):
+def compression_change(folder, final_crf=18):
     """Frame 100 dst. berasal dari versi berkompresi sangat kuat, lalu keduanya di-encode ulang."""
     f = scene(200)
     weak = encode(folder / "tmp_weak.mp4", f, crf=42)
@@ -106,7 +106,7 @@ def compression_change(folder):
         low.append(got[1])
     cap.release()
     weak.unlink()
-    return encode(folder / "05_kompresi_berbeda.mp4", f[:100] + low[100:], sound(8), crf=18)
+    return encode(folder / "05_kompresi_berbeda.mp4", f[:100] + low[100:], sound(8), crf=final_crf)
 
 
 def inserted(folder):

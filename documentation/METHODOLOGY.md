@@ -14,7 +14,7 @@ Sistem memisahkan empat lapisan: **observed facts** (pengukuran), **anomalies** 
 | Penghapusan | Celah timestamp pada video ber-frame rate tetap; lompatan satu frame dalam satu adegan | Celah > 1,8 interval; skor lokal > 8; SSIM turun ≥ 0,05 |
 | Optical flow | Farnebäck (2003), lonjakan terhadap median lokal | Skor > 8 |
 | Kompresi | Keteraturan GOP, jejak blok 8×8, periodisitas ukuran P-frame yang terinspirasi gagasan kompresi ganda Wang dan Farid (2006) | Puncak > 120 × median spektrum |
-| Noise | Penduga Immerkær (1996) per blok pada resolusi asli | Rasio > 1,6 dan skor > 8 |
+| Noise | Penduga Immerkær (1996) per blok pada resolusi asli | Rasio > 1,6; selisih > 0,3; skor > 8 |
 | Splicing | Enam ciri bebas di tiap batas adegan dan titik anomali: noise, kompresi, bitrate, struktur stream, temporal, audio | ≥ 2 ciri serentak |
 | Audio | Nol digital di tengah audio aktif, pergeseran lantai noise pada pita mel, lompatan gelombang, celah paket | ≥ 50 ms; ≥ 8 dB pada ≥ 60% pita |
 | ELA | Hanya peta panas untuk mata pemeriksa | Tidak menghasilkan temuan |
@@ -27,7 +27,7 @@ Ambang ditetapkan secara empiris dari video sintetis dan beberapa rekaman terbuk
 
 ## Yang belum dapat dilakukan
 
-Sistem tidak memeriksa manipulasi lokal di dalam frame (penghapusan atau penambahan objek), identifikasi kamera lewat PRNU, Electric Network Frequency, kesesuaian gerak bibir, maupun keaslian tanda tangan C2PA. Penghapusan pada adegan diam tidak terdeteksi. Film, video musik, dan materi yang disunting secara sah akan menghasilkan banyak temuan karena memang disunting.
+Sistem tidak memeriksa manipulasi lokal di dalam frame (penghapusan atau penambahan objek), identifikasi kamera lewat PRNU, Electric Network Frequency, kesesuaian gerak bibir, maupun keaslian tanda tangan C2PA. Penghapusan pada adegan diam tidak terdeteksi. Perbedaan noise juga memudar bila hasil suntingan dikompresi ulang dengan kuat: pada video uji, ciri noise masih terbaca pada CRF 21 tetapi hilang mulai CRF 24. Film, video musik, dan materi yang disunting secara sah akan menghasilkan banyak temuan karena memang disunting.
 
 ## Rujukan
 

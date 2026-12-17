@@ -75,7 +75,7 @@ def noise(native: dict, frames: dict, scenes: list[dict], s: dict, clock: Clock)
         hi = min([c for c in cuts if c > cut], default=frames["count"])
         inside = (idx >= lo) & (idx < hi)
         res = step_at(idx[inside], values[inside], cut, reach)
-        if res and res[2] > 8 and abs(res[1] - res[0]) > 0.5 and max(res[:2]) > 1.6 * max(min(res[:2]), 0.1):
+        if res and res[2] > 8 and abs(res[1] - res[0]) > 0.3 and max(res[:2]) > 1.6 * max(min(res[:2]), 0.1):
             best.append((res[2], k, res))
     best.sort(reverse=True)
     taken: list[int] = []
