@@ -295,5 +295,20 @@ if ($command === 'port-open') {
     exit(1);
 }
 
-fwrite(STDERR, "Perintah tidak dikenal. Pilihan: check, phpini, env, database, vhost, stop-engine, url, port-open\n");
+// Dipanggil saat Apache tidak kunjung melayani aplikasi: jelaskan penyebab yang paling umum.
+if ($command === 'apache-help') {
+    $busy = array_filter([80, 443], fn ($port) => @fsockopen('127.0.0.1', $port, $n, $s, 1) !== false);
+    foreach ($busy as $port) {
+        out('PERIKSA', "Port $port dipakai program lain (sering kali IIS, \"World Wide Web Publishing Service\"), sehingga Apache tidak dapat menyala.");
+    }
+    if ($busy) {
+        echo '          -> Hentikan layanan itu dari services.msc, atau ubah baris Listen pada '.xampp().'/apache/conf/httpd.conf'.PHP_EOL
+            .'             (port 443: conf/extra/httpd-ssl.conf), lalu jalankan start.bat lagi.'.PHP_EOL;
+    } else {
+        out('PERIKSA', 'Apache belum melayani aplikasi. Nyalakan dari XAMPP Control Panel dan baca pesan galatnya, atau '.xampp().'/apache/logs/error.log.');
+    }
+    exit(1);
+}
+
+fwrite(STDERR, "Perintah tidak dikenal. Pilihan: check, phpini, env, database, vhost, stop-engine, url, port-open, apache-help\n");
 exit(2);

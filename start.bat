@@ -24,7 +24,7 @@ if not errorlevel 1 (
 if exist "%XAMPP_HOME%\apache_start.bat" (
   echo Menyalakan Apache...
   start "VFA-Apache" /min /d "%XAMPP_HOME%" cmd /c apache_start.bat
-  "%PHP%" scripts\setup.php port-open app --wait=45
+  "%PHP%" scripts\setup.php port-open app --wait=20 || "%PHP%" scripts\setup.php apache-help
 )
 :services
 "%PHP%" artisan queue:restart >nul

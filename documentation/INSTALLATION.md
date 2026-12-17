@@ -55,6 +55,7 @@ Secara bawaan aplikasi hanya dapat dibuka dari komputer tempat ia dipasang. Agar
 | "Token internal tidak cocok" | Mesin Python dijalankan sebelum `.env` berubah. Jalankan `stop.bat`, lalu `start.bat`. |
 | "Program tidak ditemukan: ffmpeg" | Isi `VFA_FFMPEG` dan `VFA_FFPROBE` pada `.env` dengan jalur lengkap, memakai garis miring `/`. |
 | "Unrecognized option fps_mode" | FFmpeg lebih lama dari 5.1. Perbarui. |
+| "Port 80 dipakai program lain" | Biasanya IIS. Hentikan "World Wide Web Publishing Service" dari `services.msc`, atau ubah `Listen 80` pada `httpd.conf`. Aplikasi ini sendiri memakai port 8088. |
 | Port 8088 dipakai program lain | Ubah `APP_URL` pada `.env`, lalu jalankan `php scripts\setup.php vhost`. |
 | Halaman 500 setelah mengubah `.env` | Jalankan `php artisan config:clear`, lalu lihat `storage\logs`. |
 | XAMPP bukan di `C:` sampai `F:` | `set XAMPP_HOME=G:\xampp` sebelum menjalankan skrip. |

@@ -6,6 +6,8 @@ where composer
 call :step mysql || exit /b 1
 call :step install || exit /b 1
 call :step reinstall || exit /b 1
+rem Runner memiliki IIS pada port 80: start.bat harus menjelaskan bentrokan itu, lalu berhasil setelah port bebas.
+call :step bentrok || exit /b 1
 call :step start || goto :apache
 call :step rahasia || exit /b 1
 call :step alur || exit /b 1
@@ -41,6 +43,16 @@ type C:\install2.log
 findstr /C:"langkah ini dilewati" C:\install2.log >nul || exit /b 1
 findstr /C:"[SELESAI]" C:\install2.log >nul
 exit /b %ERRORLEVEL%
+
+:bentrok
+call start.bat > C:\bentrok.txt 2>&1
+type C:\bentrok.txt
+findstr /C:"Port 80 dipakai" C:\bentrok.txt >nul || exit /b 1
+net stop W3SVC /y
+net stop http /y
+call stop.bat
+%PHP% scripts\setup.php port-open 80 && exit /b 1
+exit /b 0
 
 :start
 call start.bat
