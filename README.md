@@ -8,7 +8,7 @@ Aplikasi ini menerima video sebagai barang bukti, menghitung dan memverifikasi S
 
 ## Batas yang harus dipahami
 
-Tidak ada algoritma yang dapat menjamin autentisitas video dalam semua kondisi. Anomali bukan bukti manipulasi yang disengaja, dan ketiadaan anomali bukan bukti video asli. Ambang deteksi diuji pada video sintetis yang manipulasinya diketahui persis, dan belum divalidasi pada dataset forensik berskala besar; karena itu proyek ini tidak mengklaim angka akurasi. Baca [metodologi](documentation/METHODOLOGY.md) sebelum memakai hasilnya dalam perkara.
+Tidak ada algoritma yang dapat menjamin autentisitas video dalam semua kondisi. Anomali bukan bukti manipulasi yang disengaja, dan ketiadaan anomali bukan bukti video asli. Baca [metodologi](documentation/METHODOLOGY.md) sebelum memakai hasilnya dalam perkara.
 
 Model deteksi deepfake tidak disertakan. Sebelum administrator memasang model ONNX, aplikasi menampilkan `MODEL NOT CONFIGURED` dan tidak memberi penilaian apa pun mengenai deepfake.
 
