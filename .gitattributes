@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.mp4 binary
+*.mkv binary
+*.png binary
+*.woff binary
+*.woff2 binary
+public/vendor/** linguist-vendored

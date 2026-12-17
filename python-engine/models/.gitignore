@@ -1,0 +1,5 @@
+# Bobot model tidak didistribusikan bersama repositori
+*
+!.gitignore
+!README.md
+!manifest.example.json

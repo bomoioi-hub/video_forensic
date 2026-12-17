@@ -1,0 +1,4 @@
+@if ($reports->isEmpty())<div class="card-body mute">Belum ada laporan.</div>@else
+<div class="table-responsive"><table class="table mb-0 {{ ($plain ?? false) ? '' : 'datatable' }}" data-order='[]'><thead><tr><th class="ps-3">Nomor laporan</th><th>Kasus</th><th>Barang bukti</th><th>Pemeriksa</th><th>Reviewer</th><th>Versi</th><th>Status</th></tr></thead><tbody>
+@foreach ($reports as $r)<tr><td class="ps-3"><a href="{{ route('reports.show', $r) }}">{{ $r->report_number }}</a></td><td>{{ $r->case->case_number }}</td><td>{{ $r->evidence->evidence_number }}</td><td>{{ $r->examiner->name }}</td><td>{{ $r->reviewer?->name ?? '–' }}</td><td>{{ $r->current_version }}</td><td><span class="tag tag-{{ $r->status }}">{{ App\Models\ForensicReport::STATUSES[$r->status] }}</span></td></tr>@endforeach
+</tbody></table></div>@endif

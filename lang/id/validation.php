@@ -1,0 +1,14 @@
+<?php
+
+return [
+    'required' => ':Attribute wajib diisi.', 'required_if' => ':Attribute wajib diisi untuk pilihan ini.', 'email' => ':Attribute harus berupa alamat surel yang sah.', 'unique' => ':Attribute sudah dipakai.', 'exists' => ':Attribute tidak ditemukan.',
+    'string' => ':Attribute harus berupa teks.', 'integer' => ':Attribute harus bilangan bulat.', 'numeric' => ':Attribute harus berupa angka.', 'date' => ':Attribute harus berupa tanggal yang sah.', 'before_or_equal' => ':Attribute tidak boleh di masa depan.',
+    'confirmed' => 'Pengulangan :attribute tidak sama.', 'current_password' => 'Kata sandi saat ini salah.', 'different' => ':Attribute harus berbeda dari yang lama.', 'in' => 'Pilihan :attribute tidak sah.', 'regex' => 'Format :attribute tidak sah.', 'url' => ':Attribute harus berupa alamat web yang sah.',
+    'uuid' => ':Attribute tidak sah.', 'boolean' => ':Attribute tidak sah.', 'array' => ':Attribute tidak sah.', 'file' => ':Attribute harus berupa berkas.', 'image' => ':Attribute harus berupa gambar.', 'mimes' => ':Attribute harus berformat :values.', 'dimensions' => 'Ukuran gambar :attribute terlalu besar.', 'uploaded' => ':Attribute gagal diunggah.',
+    'max' => ['string' => ':Attribute paling banyak :max karakter.', 'file' => ':Attribute paling besar :max KB.', 'numeric' => ':Attribute paling besar :max.', 'array' => ':Attribute terlalu banyak.'],
+    'min' => ['string' => ':Attribute paling sedikit :min karakter.', 'numeric' => ':Attribute paling kecil :min.', 'file' => ':Attribute terlalu kecil.', 'array' => ':Attribute terlalu sedikit.'],
+    'between' => ['numeric' => ':Attribute harus antara :min dan :max.', 'string' => ':Attribute harus :min sampai :max karakter.', 'file' => ':Attribute harus :min sampai :max KB.', 'array' => ':Attribute tidak sah.'],
+    'password' => ['letters' => ':Attribute harus memuat huruf.', 'mixed' => ':Attribute harus memuat huruf besar dan kecil.', 'numbers' => ':Attribute harus memuat angka.', 'symbols' => ':Attribute harus memuat simbol.'],
+    'attributes' => ['email' => 'surel', 'password' => 'kata sandi', 'current_password' => 'kata sandi saat ini', 'name' => 'nama', 'case_number' => 'nomor kasus', 'case_date' => 'tanggal kasus', 'investigator_id' => 'investigator', 'evidence_number' => 'nomor barang bukti', 'received_at' => 'waktu diterima', 'received_by' => 'penerima',
+        'source_sha256' => 'SHA-256 dari penyerah', 'reason' => 'alasan', 'comment' => 'komentar', 'classification' => 'klasifikasi', 'justification' => 'alasan', 'change_note' => 'ringkasan perubahan', 'role' => 'peran', 'size' => 'ukuran berkas', 'local_ai_model' => 'nama model lokal', 'external_ai_url' => 'alamat API', 'external_ai_model' => 'nama model eksternal', 'external_ai_consent' => 'persetujuan pengiriman data'],
+];
