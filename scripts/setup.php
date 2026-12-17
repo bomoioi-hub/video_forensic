@@ -34,10 +34,10 @@ function ask(string $question, string $default, string $option): string
     return $answer === false || trim($answer) === '' ? $default : trim($answer);
 }
 
-/** Jalankan program tanpa shell; kembalikan keluaran gabungan atau null bila program tidak ada. */
-function capture(array $command): ?string
+/** Keluaran gabungan program, atau null bila gagal. Larik dijalankan tanpa shell; teks hanya untuk perintah tetap. */
+function capture(array|string $command): ?string
 {
-    $process = @proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, null, ['bypass_shell' => true]);
+    $process = @proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, null, ['bypass_shell' => is_array($command)]);
     if (! is_resource($process)) {
         return null;
     }
@@ -129,10 +129,9 @@ if ($command === 'check') {
     foreach (['pdo_mysql', 'gd', 'fileinfo', 'mbstring', 'openssl', 'curl', 'dom', 'zip'] as $ext) {
         $need(extension_loaded($ext), "Ekstensi PHP $ext", 'Jalankan install.bat, atau hapus tanda ; di depan extension='.$ext.' pada php.ini.');
     }
-    $composer = null;
-    foreach ($windows ? [['cmd', '/c', 'composer', '--version']] : [['composer', '--version']] as $c) {
-        $composer ??= capture($c);
-    }
+    // Sengaja berupa teks tetap tanpa tanda kutip: bila cmd menerima "composer" berkutip, %~dp0 di dalam composer.bat
+    // menunjuk folder kerja, bukan folder Composer.
+    $composer = capture('composer --version');
     $need($composer !== null || is_file(ROOT.'/composer.phar'), 'Composer '.(preg_match('/version (\S+)/', (string) $composer, $m) ? $m[1] : ''), 'Pasang dari https://getcomposer.org/download/');
     $python = null;
     foreach ([[ROOT.'/python-engine/.venv/Scripts/python.exe', '--version'], ['py', '-3.12', '--version'], ['py', '-3.13', '--version'], ['py', '-3.11', '--version'], ['python', '--version'], ['python3', '--version']] as $c) {
