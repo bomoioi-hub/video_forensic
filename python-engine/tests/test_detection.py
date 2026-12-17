@@ -58,6 +58,16 @@ def test_compression_change(results):
     assert "noise" in splice[0]["metrics"]["signs"]
 
 
+def test_splice_found_without_visual_jump(root, videos, monkeypatch):
+    """Skor lompatan pada video ini tepat di sekitar ambang dan berbeda antar-mesin; deteksi tidak boleh bergantung padanya."""
+    from analyzers import pipeline, temporal
+    monkeypatch.setattr(temporal, "deletions", lambda *a, **k: ([], {}))
+    r = pipeline.run(videos["compression_change"], root / "out" / "nojump", {}, [], lambda p, s: None)
+    assert [f["start_frame"] for f in found(r, "noise_shift")] == [100]
+    splice = found(r, "splice_candidate")
+    assert [f["start_frame"] for f in splice] == [100] and {"noise", "bitrate"} <= set(splice[0]["metrics"]["signs"])
+
+
 def test_insertion(results):
     hit = found(results("inserted"), "frame_insertion")
     assert [(f["start_frame"], f["end_frame"]) for f in hit] == [(90, 93)]

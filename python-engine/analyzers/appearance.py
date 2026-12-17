@@ -60,7 +60,7 @@ def step_at(frames_idx: np.ndarray, values: np.ndarray, cut: int, reach: int) ->
     return a, b, abs(b - a) / max(spread, 0.05 * max(abs(a), abs(b)), 1e-3)
 
 
-def noise(native: dict, frames: dict, scenes: list[dict]) -> tuple[list[dict], dict]:
+def noise(native: dict, frames: dict, scenes: list[dict], s: dict, clock: Clock) -> tuple[list[dict], dict]:
     """Cari pergeseran tingkat noise yang TIDAK bertepatan dengan pergantian adegan."""
     out, idx, values = [], native["frame"], native["noise"]
     cuts = [sc["start_frame"] for sc in scenes[1:]]
@@ -89,11 +89,15 @@ def noise(native: dict, frames: dict, scenes: list[dict]) -> tuple[list[dict], d
         base = max(0, k - 24)
         k = min(range(lo, hi), key=lambda c: window[:c - base].var() * (c - base) + window[c - base:].var() * (len(window) - c + base)
                 if 2 <= c - base <= len(window) - 2 else np.inf)
-        f = int(idx[k])
+        # Noise hanya disampel berkala, jadi perubahan sebenarnya terletak di antara dua sampel. Di dalam celah itu
+        # pilih frame dengan perubahan visual terbesar; celahnya sendiri tetap dicatat sebagai ketidakpastian posisi.
+        first, last = int(idx[k - 1]) + 1, int(idx[k])
+        inside = [i for i in range(s["n"]) if first <= clock.frame(i) <= last]
+        f = clock.frame(max(inside, key=lambda i: np.nan_to_num(s["mad"][i]))) if inside else last
         out.append(finding("noise_analysis", "visual", "noise_shift", "medium", "Pergeseran tingkat noise dalam satu adegan",
-            f"Perkiraan simpangan baku noise berubah dari {a:.2f} menjadi {b:.2f} di sekitar frame {f} tanpa pergantian adegan.",
+            f"Perkiraan simpangan baku noise berubah dari {a:.2f} menjadi {b:.2f} di sekitar frame {f} tanpa pergantian adegan (perubahan terjadi di antara frame {first - 1} dan {last}).",
             "Perubahan karakteristik noise dapat menandai materi dari sumber atau pemrosesan berbeda. Perubahan ISO otomatis, cahaya, "
-            "fokus, atau bitrate juga mengubah noise.", float(frames["pts"][f]), None, f, None, before=a, after=b, score=float(score)))
+            "fokus, atau bitrate juga mengubah noise.", float(frames["pts"][f]), None, f, None, before=a, after=b, score=float(score), position_from=first, position_to=last))
     return out, {"samples": len(idx), "median_sigma": float(np.median(values)), "min_sigma": float(values.min()),
                  "max_sigma": float(values.max()), "shifts": len(out), "sample_every_frames": native["every"]}
 

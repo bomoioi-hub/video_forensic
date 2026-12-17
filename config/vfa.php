@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.0.0',
+    'version' => '1.0.1',
 
     'engine' => [
         'url' => rtrim(env('VFA_ENGINE_URL', 'http://127.0.0.1:8077'), '/'),

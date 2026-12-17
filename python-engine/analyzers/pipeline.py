@@ -125,7 +125,7 @@ def run(path: Path, outdir: Path, raw_params: dict, enabled_models: list[str], r
                                                                                       if f["category"] in ("frozen_frames", "repeated_segment")])
     flow, flow_stats = temporal.optical_flow(s, clock, scene_cuts, dup + ins + dele)
     comp, comp_stats = appearance.compression(frames, native, scenes, meta)
-    nois, noise_stats = appearance.noise(native, frames, scenes)
+    nois, noise_stats = appearance.noise(native, frames, scenes, s, clock)
     color, color_stats = appearance.color_light(s, clock, scene_cuts, used)
     visual = dup + ins + dele + flow + comp + nois + color
     real_scenes = [sc for sc in scenes if sc["start_frame"] == 0 or sc["start_frame"] in scene_cuts]

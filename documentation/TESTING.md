@@ -30,7 +30,7 @@ Lingkungan: Ubuntu 24.04, PHP 8.3.6, Python 3.13, FFmpeg 6.1, MariaDB 10.11.
 
 | Rangkaian | Hasil |
 |---|---|
-| Mesin Python (51 uji) | Lulus |
+| Mesin Python (52 uji) | Lulus |
 | Laravel Feature (33 uji, 240 pemeriksaan) | Lulus |
 | Integrasi Laravel–Python (3 uji, 51 pemeriksaan) | Lulus |
 | Alur penuh lewat Chrome dengan tiga peran di MariaDB | Lulus, tanpa galat konsol |
@@ -42,4 +42,4 @@ Pada rekaman nyata tanpa penyuntingan yang tersedia saat pengembangan (CCTV `vte
 
 ## Yang belum diuji
 
-Skrip `.bat`, Apache XAMPP, dan PHP 8.2.12 belum dijalankan pada Windows sungguhan. Logika installer di `scripts/setup.php` sudah dijalankan di Linux, dan `.github/workflows/tests.yml` memuat pekerjaan Windows serta PHP 8.2 yang berjalan setelah repositori diunggah. Tidak ada evaluasi akurasi pada dataset forensik, dan belum ada model deepfake sungguhan yang diuji; adapternya diuji dengan model buatan yang hanya menghitung rerata piksel.
+Skrip `.bat` dan Apache XAMPP belum dijalankan pada Windows sungguhan; logika installer di `scripts/setup.php` baru dijalankan di Linux. Kode Laravel (PHP 8.2 dan 8.3) serta mesin Python diuji otomatis di Windows dan Ubuntu lewat GitHub Actions, dan statusnya terlihat pada tab Actions repositori. Tidak ada evaluasi akurasi pada dataset forensik, dan belum ada model deepfake sungguhan yang diuji; adapternya diuji dengan model buatan yang hanya menghitung rerata piksel.

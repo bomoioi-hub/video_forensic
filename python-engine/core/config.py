@@ -5,7 +5,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.0.1"
 ENGINE_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = ENGINE_DIR.parent
 
