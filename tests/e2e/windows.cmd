@@ -3,11 +3,10 @@ rem Uji pemasangan di Windows bersih. Semua langkah berada dalam satu proses kar
 cd /d C:\video-forensics-ai
 set PHP=C:\xampp\php\php.exe
 where composer
-set VFA_DEBUG=1
 call :step mysql || exit /b 1
 call :step install || exit /b 1
 call :step reinstall || exit /b 1
-call :step start || exit /b 1
+call :step start || goto :apache
 call :step rahasia || exit /b 1
 call :step alur || exit /b 1
 call :step cadangan || exit /b 1
@@ -72,3 +71,14 @@ exit /b %ERRORLEVEL%
 call stop.bat
 %PHP% scripts\setup.php port-open engine && exit /b 1
 exit /b 0
+
+:apache
+netstat -ano | findstr /R /C:":80 .*LISTENING" /C:":443 .*LISTENING" /C:":8088 .*LISTENING"
+tasklist | findstr /I "httpd inetinfo w3wp nginx java"
+cd /d C:\xampp
+type apache_start.bat
+start /b "" apache\bin\httpd.exe > C:\httpd.txt 2>&1
+ping -n 6 127.0.0.1 >nul
+type C:\httpd.txt
+type apache\logs\error.log
+exit /b 1

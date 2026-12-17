@@ -100,7 +100,8 @@ function tools(array $env): array
 {
     $local = str_replace('\\', '/', (string) getenv('LOCALAPPDATA'));
     $ff = fn (string $n) => find_tool($n, [$env['VFA_'.strtoupper($n)] ?? '', $n, "C:/ffmpeg/bin/$n.exe", "$local/Microsoft/WinGet/Links/$n.exe", "$local/Microsoft/WinGet/Packages/Gyan.FFmpeg*/*/bin/$n.exe"]);
-    $my = fn (string $n, string $key) => find_tool($n, [$env[$key] ?? '', xampp()."/mysql/bin/$n.exe", $n], '--version');
+    // Klien bawaan XAMPP didahulukan: mysqldump milik MySQL lain di PATH belum tentu cocok dengan MariaDB.
+    $my = fn (string $n, string $key) => find_tool($n, [($env[$key] ?? $n) === $n ? '' : $env[$key], xampp()."/mysql/bin/$n.exe", $n], '--version');
 
     return ['ffmpeg' => $ff('ffmpeg'), 'ffprobe' => $ff('ffprobe'), 'mysqldump' => $my('mysqldump', 'VFA_MYSQLDUMP'), 'mysql' => $my('mysql', 'VFA_MYSQL')];
 }
