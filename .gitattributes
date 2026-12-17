@@ -6,3 +6,4 @@
 *.woff binary
 *.woff2 binary
 public/vendor/** linguist-vendored
+*.cmd text eol=crlf

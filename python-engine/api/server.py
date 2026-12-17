@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import os
+import socket
 import sys
 from contextlib import asynccontextmanager
 
@@ -205,10 +206,16 @@ def compare(body: CompareRequest) -> dict:
 def main() -> None:
     if len(config.token()) < 32:
         raise SystemExit("VFA_ENGINE_TOKEN belum diatur atau kurang dari 32 karakter. Jalankan install.bat terlebih dahulu.")
+    host, port = config.get("VFA_ENGINE_HOST", "127.0.0.1"), int(config.get("VFA_ENGINE_PORT", "8077"))
+    with socket.socket() as probe_socket:
+        probe_socket.settimeout(1)
+        if probe_socket.connect_ex((host, port)) == 0:  # start.bat dijalankan dua kali: jangan timpa PID mesin yang hidup
+            print(f"Port {port} sudah dipakai; mesin kemungkinan sudah berjalan.")
+            return
     pid_file = config.storage_root() / "tmp" / "engine.pid"
     pid_file.parent.mkdir(parents=True, exist_ok=True)
     pid_file.write_text(str(os.getpid()))
-    uvicorn.run(app, host=config.get("VFA_ENGINE_HOST", "127.0.0.1"), port=int(config.get("VFA_ENGINE_PORT", "8077")), log_level="info", server_header=False)
+    uvicorn.run(app, host=host, port=port, log_level="info", server_header=False)
 
 
 if __name__ == "__main__":

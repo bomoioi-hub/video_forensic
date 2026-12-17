@@ -34,16 +34,21 @@ function ask(string $question, string $default, string $option): string
     return $answer === false || trim($answer) === '' ? $default : trim($answer);
 }
 
-/** Jalankan program tanpa shell; kembalikan keluaran gabungan atau null bila program tidak ada. */
-function capture(array $command): ?string
+/** Keluaran gabungan program, atau null bila gagal. Larik dijalankan tanpa shell; teks hanya untuk perintah tetap. */
+function capture(array|string $command): ?string
 {
-    $process = @proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, null, ['bypass_shell' => true]);
+    $process = @proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, null, ['bypass_shell' => is_array($command)]);
     if (! is_resource($process)) {
         return null;
     }
     $text = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
 
-    return proc_close($process) === 0 ? $text : null;
+    $code = proc_close($process);
+    if (getenv('VFA_DEBUG')) {
+        fwrite(STDERR, json_encode([$command, $code, substr($text, 0, 400)]).PHP_EOL);
+    }
+
+    return $code === 0 ? $text : null;
 }
 
 function env_read(): array
@@ -95,7 +100,8 @@ function tools(array $env): array
 {
     $local = str_replace('\\', '/', (string) getenv('LOCALAPPDATA'));
     $ff = fn (string $n) => find_tool($n, [$env['VFA_'.strtoupper($n)] ?? '', $n, "C:/ffmpeg/bin/$n.exe", "$local/Microsoft/WinGet/Links/$n.exe", "$local/Microsoft/WinGet/Packages/Gyan.FFmpeg*/*/bin/$n.exe"]);
-    $my = fn (string $n, string $key) => find_tool($n, [$env[$key] ?? '', xampp()."/mysql/bin/$n.exe", $n], '--version');
+    // Klien bawaan XAMPP didahulukan: mysqldump milik MySQL lain di PATH belum tentu cocok dengan MariaDB.
+    $my = fn (string $n, string $key) => find_tool($n, [($env[$key] ?? $n) === $n ? '' : $env[$key], xampp()."/mysql/bin/$n.exe", $n], '--version');
 
     return ['ffmpeg' => $ff('ffmpeg'), 'ffprobe' => $ff('ffprobe'), 'mysqldump' => $my('mysqldump', 'VFA_MYSQLDUMP'), 'mysql' => $my('mysql', 'VFA_MYSQL')];
 }
@@ -105,6 +111,9 @@ function connect(array $e, bool $withDatabase): PDO
     return new PDO("mysql:host={$e['DB_HOST']};port={$e['DB_PORT']};charset=utf8mb4".($withDatabase ? ";dbname={$e['DB_DATABASE']}" : ''), $e['DB_USERNAME'], $e['DB_PASSWORD'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
 }
 
+if (getenv('VFA_UNATTENDED')) {
+    $options['yes'] = true;
+}
 $command = $argv[1] ?? '';
 
 if ($command === 'check') {
@@ -121,10 +130,9 @@ if ($command === 'check') {
     foreach (['pdo_mysql', 'gd', 'fileinfo', 'mbstring', 'openssl', 'curl', 'dom', 'zip'] as $ext) {
         $need(extension_loaded($ext), "Ekstensi PHP $ext", 'Jalankan install.bat, atau hapus tanda ; di depan extension='.$ext.' pada php.ini.');
     }
-    $composer = null;
-    foreach ($windows ? [['cmd', '/c', 'composer', '--version']] : [['composer', '--version']] as $c) {
-        $composer ??= capture($c);
-    }
+    // Sengaja berupa teks tetap tanpa tanda kutip: bila cmd menerima "composer" berkutip, %~dp0 di dalam composer.bat
+    // menunjuk folder kerja, bukan folder Composer.
+    $composer = capture('composer --version');
     $need($composer !== null || is_file(ROOT.'/composer.phar'), 'Composer '.(preg_match('/version (\S+)/', (string) $composer, $m) ? $m[1] : ''), 'Pasang dari https://getcomposer.org/download/');
     $python = null;
     foreach ([[ROOT.'/python-engine/.venv/Scripts/python.exe', '--version'], ['py', '-3.12', '--version'], ['py', '-3.13', '--version'], ['py', '-3.11', '--version'], ['python', '--version'], ['python3', '--version']] as $c) {
@@ -262,15 +270,45 @@ if ($command === 'stop-engine') {
     exit(0);
 }
 
-// Dua perintah kecil untuk start.bat: menghindari PHP sebaris di dalam berkas batch.
+// Perintah kecil untuk berkas batch: menghindari PHP sebaris di dalam berkas batch.
 if ($command === 'url') {
     echo env_read()['APP_URL'] ?? 'http://localhost:8088';
     exit(0);
 }
 if ($command === 'port-open') {
-    $port = ($argv[2] ?? '') === 'db' ? (int) (env_read()['DB_PORT'] ?? 3306) : (int) (parse_url(env_read()['APP_URL'] ?? '', PHP_URL_PORT) ?: 80);
-    exit(@fsockopen('127.0.0.1', $port, $n, $s, 2) ? 0 : 1);
+    $target = $argv[2] ?? '';
+    $port = match (true) {
+        ctype_digit($target) => (int) $target,
+        $target === 'db' => (int) (env_read()['DB_PORT'] ?? 3306),
+        $target === 'engine' => (int) (env_read()['VFA_ENGINE_PORT'] ?? 8077),
+        default => (int) (parse_url(env_read()['APP_URL'] ?? '', PHP_URL_PORT) ?: 80),
+    };
+    // Opsi --wait=N: tunggu sampai port terbuka, paling lama N detik. Lebih andal daripada jeda tetap.
+    $until = microtime(true) + (int) ($options['wait'] ?? 0);
+    do {
+        if ($socket = @fsockopen('127.0.0.1', $port, $n, $s, 2)) {
+            fclose($socket);
+            exit(0);
+        }
+        usleep(500000);
+    } while (microtime(true) < $until);
+    exit(1);
 }
 
-fwrite(STDERR, "Perintah tidak dikenal. Pilihan: check, phpini, env, database, vhost, stop-engine, url, port-open\n");
+// Dipanggil saat Apache tidak kunjung melayani aplikasi: jelaskan penyebab yang paling umum.
+if ($command === 'apache-help') {
+    $busy = array_filter([80, 443], fn ($port) => @fsockopen('127.0.0.1', $port, $n, $s, 1) !== false);
+    foreach ($busy as $port) {
+        out('PERIKSA', "Port $port dipakai program lain (sering kali IIS, \"World Wide Web Publishing Service\"), sehingga Apache tidak dapat menyala.");
+    }
+    if ($busy) {
+        echo '          -> Hentikan layanan itu dari services.msc, atau ubah baris Listen pada '.xampp().'/apache/conf/httpd.conf'.PHP_EOL
+            .'             (port 443: conf/extra/httpd-ssl.conf), lalu jalankan start.bat lagi.'.PHP_EOL;
+    } else {
+        out('PERIKSA', 'Apache belum melayani aplikasi. Nyalakan dari XAMPP Control Panel dan baca pesan galatnya, atau '.xampp().'/apache/logs/error.log.');
+    }
+    exit(1);
+}
+
+fwrite(STDERR, "Perintah tidak dikenal. Pilihan: check, phpini, env, database, vhost, stop-engine, url, port-open, apache-help\n");
 exit(2);

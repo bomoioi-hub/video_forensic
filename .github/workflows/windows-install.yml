@@ -1,0 +1,51 @@
+name: windows-install
+# Pemasangan sungguhan: XAMPP 8.2.12 di Windows, install.bat, start.bat, Apache, MariaDB, lalu alur penuh lewat browser.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  xampp:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      VFA_UNATTENDED: '1'
+      VFA_ADMIN_EMAIL: admin@uji.test
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: aplikasi }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        id: cache
+        with: { path: 'C:\xampp.zip', key: xampp-8.2.12 }
+      - name: Unduh XAMPP portabel
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: cmd
+        run: curl -fL --retry 5 -o C:\xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
+      - name: Pasang XAMPP dan FFmpeg
+        shell: cmd
+        working-directory: C:\  # XAMPP portabel memakai jalur relatif terhadap drive aktif
+        run: |
+          7z x C:\xampp.zip -oC:\ -y -bso0 -bsp0 || exit /b 1
+          C:\xampp\php\php.exe -v || exit /b 1
+          choco install ffmpeg -y --no-progress
+          xcopy /E /I /H /Q "%GITHUB_WORKSPACE%\aplikasi" C:\video-forensics-ai
+      - run: python -m pip install -q playwright
+      - name: Pasang, jalankan, dan uji aplikasi
+        shell: cmd
+        run: call C:\video-forensics-ai\tests\e2e\windows.cmd
+      - name: Log bila gagal
+        if: failure()
+        shell: cmd
+        run: |
+          type C:\video-forensics-ai\storage\logs\*.log
+          powershell -c "Get-Content C:\xampp\apache\logs\error.log -Tail 40; Get-Content C:\xampp\mysql\data\mysql_error.log -Tail 20"
+          exit /b 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: hasil-windows, path: 'C:\video-forensics-ai\e2e-hasil' }

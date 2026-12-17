@@ -36,22 +36,26 @@ for %%F in (framework\cache\data framework\sessions framework\views logs app\pri
 call setup_database.bat || goto :fail
 echo.
 echo [7/8] Membuat akun Super Admin
-"%PHP%" artisan vfa:create-admin
+if defined VFA_UNATTENDED (
+  "%PHP%" artisan vfa:create-admin --if-missing --generate --name="Super Admin" --email="%VFA_ADMIN_EMAIL%" || goto :fail
+) else (
+  "%PHP%" artisan vfa:create-admin --if-missing || goto :fail
+)
 echo.
 echo [8/8] Mengatur Apache dan memeriksa koneksi Laravel ke Python
 "%PHP%" scripts\setup.php vhost
 "%PHP%" artisan config:clear >nul
 start "VFA-Engine" /min cmd /c start_python_engine.bat
 echo Menunggu mesin Python menyala...
-timeout /t 15 /nobreak >nul
+"%PHP%" scripts\setup.php port-open engine --wait=90
 "%PHP%" artisan vfa:check --engine || goto :fail
 echo.
 echo [SELESAI] Mulai ulang Apache dari XAMPP Control Panel, lalu jalankan start.bat.
 echo Salin berkas .env ke tempat terpisah yang aman. Tanpa VFA_CHAIN_KEY, rantai audit tidak dapat diverifikasi.
-pause
+if not defined VFA_UNATTENDED pause
 exit /b 0
 :fail
 echo.
 echo [GAGAL] Instalasi berhenti. Perbaiki masalah di atas lalu jalankan install.bat lagi; langkah yang sudah selesai aman diulang.
-pause
+if not defined VFA_UNATTENDED pause
 exit /b 1

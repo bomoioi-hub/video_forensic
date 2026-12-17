@@ -1,5 +1,16 @@
 # Catatan perubahan
 
+## 1.0.2 – 2026-12-17
+
+Installer dan seluruh skrip Windows kini diuji otomatis pada Windows dengan XAMPP 8.2.12 sungguhan. Perbaikan yang lahir dari uji itu:
+
+- Composer yang terpasang benar tidak lagi dilaporkan hilang.
+- Klien `mysqldump` dan `mysql` milik XAMPP didahulukan dari versi lain di PATH.
+- Bentrokan port 80 atau 443 dijelaskan beserta cara mengatasinya.
+- Jeda tetap diganti dengan menunggu layanan benar-benar siap.
+- `install.bat` yang diulang tidak meminta akun Super Admin lagi, dan salah ketik kata sandi dapat diulang.
+- Menjalankan `start.bat` dua kali tidak lagi merusak catatan PID mesin Python.
+
 ## 1.0.1 – 2026-12-17
 
 Posisi pergeseran noise kini ditentukan sampai tingkat frame, sehingga kandidat penyambungan tidak lagi bergantung pada skor lompatan visual yang berada di sekitar ambang dan berbeda antar-mesin. Selisih noise minimum turun dari 0,5 menjadi 0,3 agar perubahan yang lebih lemah tetap terbaca, dan video acuan uji kini tetap.

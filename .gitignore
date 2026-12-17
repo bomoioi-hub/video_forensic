@@ -21,3 +21,4 @@ Thumbs.db
 python-engine/.venv
 __pycache__/
 .pytest_cache/
+/e2e-hasil

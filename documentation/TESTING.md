@@ -10,6 +10,10 @@ python -m pytest python-engine/tests
 
 Uji integrasi menyalakan mesin Python yang sesungguhnya dan menjalankan alur dari unggah sampai PDF. Atur `VFA_TEST_PYTHON` ke Python yang memiliki dependency mesin, lalu jalankan `php vendor/bin/phpunit --testsuite Integration`. Dependency pengembangan PHP dipasang dengan `composer install` tanpa `--no-dev`.
 
+## Pengujian di Windows dan XAMPP
+
+Setiap push menjalankan dua alur GitHub Actions. `tests.yml` menguji kode Laravel (PHP 8.2 dan 8.3) serta mesin Python (3.12 dan 3.13) di Ubuntu dan Windows. `windows-install.yml` mengekstrak XAMPP portabel 8.2.12 di Windows Server, lalu `tests/e2e/windows.cmd` menjalankan `install.bat` dua kali, `start.bat` ketika port 80 bentrok dan ketika bebas, memastikan `.env` dan log tidak dapat diunduh, menjalankan alur penuh lewat Chrome (`tests/e2e/flow.py`), mencadangkan dan memulihkan, lalu menjalankan `stop.bat`. Yang tidak tercakup: pemasangan interaktif dengan jawaban yang diketik, XAMPP versi installer, akses dari komputer lain, serta `backup.bat` dan `restore.bat` yang bertanya kepada pengguna (perintah `artisan` di baliknya diuji).
+
 ## Video uji
 
 Folder `samples` berisi tujuh video yang gambarnya dihitung seluruhnya oleh `python-engine/tests/synth.py`, tanpa materi pihak ketiga, dan dirilis sebagai CC0. Semuanya 640×360 pada 25 fps. Uji kebenaran membaca berkas ini apa adanya dan tidak meng-encode ulang, karena versi FFmpeg yang berbeda menghasilkan piksel yang berbeda.
@@ -31,7 +35,7 @@ Lingkungan: Ubuntu 24.04, PHP 8.3.6, Python 3.13, FFmpeg 6.1, MariaDB 10.11.
 | Rangkaian | Hasil |
 |---|---|
 | Mesin Python (53 uji) | Lulus |
-| Laravel Feature (33 uji, 240 pemeriksaan) | Lulus |
+| Laravel Feature (34 uji, 250 pemeriksaan) | Lulus |
 | Integrasi Laravel–Python (3 uji, 51 pemeriksaan) | Lulus |
 | Alur penuh lewat Chrome dengan tiga peran di MariaDB | Lulus, tanpa galat konsol |
 | Cadangan, pemulihan, dan penolakan cadangan yang diubah | Lulus, diperiksa manual |
@@ -42,4 +46,4 @@ Pada rekaman nyata tanpa penyuntingan yang tersedia saat pengembangan (CCTV `vte
 
 ## Yang belum diuji
 
-Skrip `.bat` dan Apache XAMPP belum dijalankan pada Windows sungguhan; logika installer di `scripts/setup.php` baru dijalankan di Linux. Kode Laravel (PHP 8.2 dan 8.3) serta mesin Python diuji otomatis di Windows dan Ubuntu lewat GitHub Actions, dan statusnya terlihat pada tab Actions repositori. Tidak ada evaluasi akurasi pada dataset forensik, dan belum ada model deepfake sungguhan yang diuji; adapternya diuji dengan model buatan yang hanya menghitung rerata piksel.
+Tidak ada evaluasi akurasi pada dataset forensik, dan belum ada model deepfake sungguhan yang diuji; adapternya diuji dengan model buatan yang hanya menghitung rerata piksel.
