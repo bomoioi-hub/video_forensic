@@ -28,11 +28,12 @@ jobs:
         run: curl -fL --retry 5 -o C:\xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
       - name: Pasang XAMPP dan FFmpeg
         shell: cmd
+        working-directory: C:\  # XAMPP portabel memakai jalur relatif terhadap drive aktif
         run: |
           7z x C:\xampp.zip -oC:\ -y -bso0 -bsp0 || exit /b 1
           C:\xampp\php\php.exe -v || exit /b 1
           choco install ffmpeg -y --no-progress
-          xcopy /E /I /H /Q aplikasi C:\video-forensics-ai
+          xcopy /E /I /H /Q "%GITHUB_WORKSPACE%\aplikasi" C:\video-forensics-ai
       - name: Nyalakan MySQL
         shell: cmd
         working-directory: C:\xampp
