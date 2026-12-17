@@ -43,7 +43,12 @@ function capture(array $command): ?string
     }
     $text = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
 
-    return proc_close($process) === 0 ? $text : null;
+    $code = proc_close($process);
+    if (getenv('VFA_DEBUG')) {
+        fwrite(STDERR, json_encode([$command, $code, substr($text, 0, 400)]).PHP_EOL);
+    }
+
+    return $code === 0 ? $text : null;
 }
 
 function env_read(): array
