@@ -105,6 +105,9 @@ function connect(array $e, bool $withDatabase): PDO
     return new PDO("mysql:host={$e['DB_HOST']};port={$e['DB_PORT']};charset=utf8mb4".($withDatabase ? ";dbname={$e['DB_DATABASE']}" : ''), $e['DB_USERNAME'], $e['DB_PASSWORD'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
 }
 
+if (getenv('VFA_UNATTENDED')) {
+    $options['yes'] = true;
+}
 $command = $argv[1] ?? '';
 
 if ($command === 'check') {
@@ -262,14 +265,29 @@ if ($command === 'stop-engine') {
     exit(0);
 }
 
-// Dua perintah kecil untuk start.bat: menghindari PHP sebaris di dalam berkas batch.
+// Perintah kecil untuk berkas batch: menghindari PHP sebaris di dalam berkas batch.
 if ($command === 'url') {
     echo env_read()['APP_URL'] ?? 'http://localhost:8088';
     exit(0);
 }
 if ($command === 'port-open') {
-    $port = ($argv[2] ?? '') === 'db' ? (int) (env_read()['DB_PORT'] ?? 3306) : (int) (parse_url(env_read()['APP_URL'] ?? '', PHP_URL_PORT) ?: 80);
-    exit(@fsockopen('127.0.0.1', $port, $n, $s, 2) ? 0 : 1);
+    $target = $argv[2] ?? '';
+    $port = match (true) {
+        ctype_digit($target) => (int) $target,
+        $target === 'db' => (int) (env_read()['DB_PORT'] ?? 3306),
+        $target === 'engine' => (int) (env_read()['VFA_ENGINE_PORT'] ?? 8077),
+        default => (int) (parse_url(env_read()['APP_URL'] ?? '', PHP_URL_PORT) ?: 80),
+    };
+    // Opsi --wait=N: tunggu sampai port terbuka, paling lama N detik. Lebih andal daripada jeda tetap.
+    $until = microtime(true) + (int) ($options['wait'] ?? 0);
+    do {
+        if ($socket = @fsockopen('127.0.0.1', $port, $n, $s, 2)) {
+            fclose($socket);
+            exit(0);
+        }
+        usleep(500000);
+    } while (microtime(true) < $until);
+    exit(1);
 }
 
 fwrite(STDERR, "Perintah tidak dikenal. Pilihan: check, phpini, env, database, vhost, stop-engine, url, port-open\n");

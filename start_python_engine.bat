@@ -9,4 +9,4 @@ if not exist ".venv\Scripts\python.exe" (
 )
 set PYTHONUTF8=1
 ".venv\Scripts\python.exe" -m api.server
-if errorlevel 1 pause
+if errorlevel 1 if not defined VFA_UNATTENDED pause

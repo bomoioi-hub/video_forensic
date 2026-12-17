@@ -1,0 +1,88 @@
+name: windows-install
+# Pemasangan sungguhan: XAMPP 8.2.12 di Windows, install.bat, start.bat, Apache, MariaDB, lalu alur penuh lewat browser.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  xampp:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      VFA_UNATTENDED: '1'
+      VFA_ADMIN_EMAIL: admin@uji.test
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: aplikasi }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        id: cache
+        with: { path: 'C:\xampp.zip', key: xampp-8.2.12 }
+      - name: Unduh XAMPP portabel
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: cmd
+        run: curl -fL --retry 5 -o C:\xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
+      - name: Pasang XAMPP dan FFmpeg
+        shell: cmd
+        run: |
+          7z x C:\xampp.zip -oC:\ -y -bso0 -bsp0 || exit /b 1
+          C:\xampp\php\php.exe -v || exit /b 1
+          choco install ffmpeg -y --no-progress
+          xcopy /E /I /H /Q aplikasi C:\video-forensics-ai
+      - name: Nyalakan MySQL
+        shell: cmd
+        working-directory: C:\xampp
+        run: |
+          start "" /min cmd /c mysql_start.bat
+          C:\xampp\php\php.exe C:\video-forensics-ai\scripts\setup.php port-open 3306 --wait=60
+      - name: install.bat
+        shell: cmd
+        working-directory: C:\video-forensics-ai
+        run: call install.bat > C:\install.log 2>&1 & type C:\install.log & findstr /C:"[SELESAI]" C:\install.log
+      - name: install.bat dijalankan ulang tetap aman
+        shell: cmd
+        working-directory: C:\video-forensics-ai
+        run: call install.bat > C:\install2.log 2>&1 & type C:\install2.log & findstr /C:"[SELESAI]" C:\install2.log && findstr /C:"langkah ini dilewati" C:\install2.log
+      - name: start.bat
+        shell: cmd
+        working-directory: C:\video-forensics-ai
+        run: |
+          call start.bat
+          "C:\xampp\php\php.exe" scripts\setup.php port-open app --wait=30
+      - name: Berkas rahasia tidak dapat diunduh
+        shell: bash
+        run: |
+          curl -fsS -o /dev/null http://localhost:8088/login
+          for p in .env storage/logs/laravel.log ../.env composer.json; do code=$(curl -s -o /dev/null -w '%{http_code}' --path-as-is "http://localhost:8088/$p"); echo "$p $code"; case $code in 200) exit 1;; esac; done
+      - name: Alur penuh lewat Chrome
+        shell: bash
+        working-directory: C:\video-forensics-ai
+        run: |
+          pip install -q playwright
+          export VFA_ADMIN_PASSWORD=$(sed -n 's/.*sekali pakai: \([A-Za-z0-9]*\).*/\1/p' /c/install.log)
+          python tests/e2e/flow.py
+      - name: Cadangan, pemulihan, dan stop.bat
+        shell: cmd
+        working-directory: C:\video-forensics-ai
+        run: |
+          set PHP=C:\xampp\php\php.exe
+          %PHP% artisan vfa:backup --with-files || exit /b 1
+          for /f %%B in ('dir /b storage\app\private\backups') do %PHP% artisan vfa:restore %%B --force || exit /b 1
+          call check_environment.bat || exit /b 1
+          call stop.bat
+          %PHP% scripts\setup.php port-open engine && exit /b 1
+          exit /b 0
+      - name: Log bila gagal
+        if: failure()
+        shell: cmd
+        run: |
+          type C:\video-forensics-ai\storage\logs\*.log
+          powershell -c "Get-Content C:\xampp\apache\logs\error.log -Tail 40; Get-Content C:\xampp\mysql\data\mysql_error.log -Tail 20"
+          exit /b 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: hasil-windows, path: 'C:\video-forensics-ai\e2e-hasil' }

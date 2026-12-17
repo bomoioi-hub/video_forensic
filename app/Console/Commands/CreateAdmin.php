@@ -12,12 +12,17 @@ use Illuminate\Validation\Rules\Password;
 
 class CreateAdmin extends Command
 {
-    protected $signature = 'vfa:create-admin {--name=} {--email=} {--generate : Buat kata sandi sekali pakai yang wajib diganti saat masuk pertama}';
+    protected $signature = 'vfa:create-admin {--name=} {--email=} {--if-missing : Lewati bila Super Admin aktif sudah ada} {--generate : Buat kata sandi sekali pakai yang wajib diganti saat masuk pertama}';
 
     protected $description = 'Membuat akun Super Admin. Tidak ada kata sandi bawaan.';
 
     public function handle(Ledger $ledger): int
     {
+        if ($this->option('if-missing') && User::where('is_active', true)->whereRelation('roles', 'name', 'super_admin')->exists()) {
+            $this->info('Super Admin sudah ada; langkah ini dilewati.');
+
+            return self::SUCCESS;
+        }
         $name = $this->option('name') ?: $this->ask('Nama lengkap');
         $email = $this->option('email') ?: $this->ask('Alamat surel');
         $check = Validator::make(compact('name', 'email'), ['name' => 'required|string|max:255', 'email' => 'required|email|unique:users,email']);
@@ -30,16 +35,8 @@ class CreateAdmin extends Command
         if ($generated) {
             $password = Str::password(16, symbols: false);
         } else {
-            $password = (string) $this->secret('Kata sandi (minimal 12 karakter, huruf besar, huruf kecil, dan angka)');
-            $rule = Validator::make(compact('password'), ['password' => ['required', Password::defaults()]]);
-            if ($rule->fails()) {
-                $this->error($rule->errors()->first());
-
-                return self::FAILURE;
-            }
-            if ($password !== (string) $this->secret('Ulangi kata sandi')) {
-                $this->error('Kata sandi tidak sama.');
-
+            $password = $this->askPassword();
+            if ($password === null) {
                 return self::FAILURE;
             }
         }
@@ -53,5 +50,25 @@ class CreateAdmin extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /** Salah ketik tidak boleh menggagalkan seluruh instalasi: beri tiga kesempatan. */
+    private function askPassword(): ?string
+    {
+        for ($i = 0; $i < 3; $i++) {
+            $password = (string) $this->secret('Kata sandi (minimal 12 karakter, huruf besar, huruf kecil, dan angka)');
+            $rule = Validator::make(compact('password'), ['password' => ['required', Password::defaults()]]);
+            if ($rule->fails()) {
+                $this->error($rule->errors()->first());
+
+                continue;
+            }
+            if ($password === (string) $this->secret('Ulangi kata sandi')) {
+                return $password;
+            }
+            $this->error('Kata sandi tidak sama.');
+        }
+
+        return null;
     }
 }
