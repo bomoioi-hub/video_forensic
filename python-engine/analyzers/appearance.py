@@ -89,9 +89,10 @@ def noise(native: dict, frames: dict, scenes: list[dict], s: dict, clock: Clock)
         base = max(0, k - 24)
         k = min(range(lo, hi), key=lambda c: window[:c - base].var() * (c - base) + window[c - base:].var() * (len(window) - c + base)
                 if 2 <= c - base <= len(window) - 2 else np.inf)
-        # Noise hanya disampel berkala, jadi perubahan sebenarnya terletak di antara dua sampel. Di dalam celah itu
+        # Noise hanya disampel berkala dan encoder meratakan daerah dekat sambungan, jadi posisinya tidak pasti sampai
+        # satu sampel di kedua sisi. Di dalam celah itu
         # pilih frame dengan perubahan visual terbesar; celahnya sendiri tetap dicatat sebagai ketidakpastian posisi.
-        first, last = int(idx[k - 1]) + 1, int(idx[k])
+        first, last = int(idx[k - 1]) + 1, int(idx[min(k + 1, len(idx) - 1)])
         inside = [i for i in range(s["n"]) if first <= clock.frame(i) <= last]
         f = clock.frame(max(inside, key=lambda i: np.nan_to_num(s["mad"][i]))) if inside else last
         out.append(finding("noise_analysis", "visual", "noise_shift", "medium", "Pergeseran tingkat noise dalam satu adegan",
