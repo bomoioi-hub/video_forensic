@@ -8,6 +8,11 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
+
+// Apache di Windows melayani permintaan dengan banyak thread, sedangkan putenv() berlaku untuk seluruh proses. Tanpa baris ini,
+// permintaan bersamaan dapat sesaat kehilangan isi .env dan gagal dengan "No application encryption key".
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
