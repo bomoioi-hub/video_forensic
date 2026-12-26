@@ -1,0 +1,2 @@
+@props(['time', 'frame' => null, 'goto' => true])
+@if ($frame !== null && $goto)<button type="button" {{ $attributes->class('tc') }} data-goto="{{ $frame }}" data-time="{{ $time }}" title="Buka frame {{ $frame }}"><span>{{ timecode($time) }}</span><span>f{{ $frame }}</span></button>@else<span {{ $attributes->class('tc') }}><span>{{ timecode($time) }}</span>@if ($frame !== null)<span>f{{ $frame }}</span>@endif</span>@endif

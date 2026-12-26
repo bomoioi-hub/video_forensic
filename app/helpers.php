@@ -56,3 +56,11 @@ if (! function_exists('num')) {
         return str_contains($text, ',') ? rtrim(rtrim($text, '0'), ',') : $text;
     }
 }
+
+if (! function_exists('asset_v')) {
+    /** Alamat aset dengan penanda waktu berkas, agar browser mengambil ulang CSS dan JS begitu berkasnya berubah. */
+    function asset_v(string $path): string
+    {
+        return asset($path).'?v='.(@filemtime(public_path($path)) ?: config('vfa.version'));
+    }
+}

@@ -45,7 +45,7 @@ Mulai ulang Apache dari XAMPP Control Panel, kemudian jalankan `start.bat`.
 
 ## 5. Akses dari komputer lain dan QR Code
 
-Secara bawaan aplikasi hanya dapat dibuka dari komputer tempat ia dipasang. Agar ponsel dapat memindai QR Code laporan, jalankan `php scripts\setup.php vhost --lan`, izinkan port 8088 pada Windows Firewall, lalu isi **System Settings → Laporan → Alamat server untuk QR Code** dengan alamat jaringan, misalnya `http://192.168.1.10:8088`. Alamat ini harus diisi sebelum laporan dibuat karena tercetak di dalam PDF. Baca [SECURITY.md](../SECURITY.md) sebelum membuka akses jaringan.
+Secara bawaan aplikasi hanya dapat dibuka dari komputer tempat ia dipasang. Agar ponsel dapat memindai QR Code laporan, jalankan `php scripts\setup.php vhost --lan`, izinkan port 8088 pada Windows Firewall, lalu isi **Pengaturan sistem → Laporan → Alamat server untuk QR Code** dengan alamat jaringan, misalnya `http://192.168.1.10:8088`. Alamat ini harus diisi sebelum laporan dibuat karena tercetak di dalam PDF. Baca [SECURITY.md](../SECURITY.md) sebelum membuka akses jaringan.
 
 ## 6. Pemecahan masalah
 

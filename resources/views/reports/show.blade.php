@@ -27,4 +27,4 @@ $labels = ['created' => 'Dibuat', 'revised' => 'Versi baru', 'submitted' => 'Dia
         <form method="post" action="{{ route('reports.revise', $report) }}">@csrf @include('reports._fields', ['last' => $latest])<div class="mb-3"><label class="form-label" for="change_note">Ringkasan perubahan</label><input class="form-control" id="change_note" name="change_note" required maxlength="1000"></div><button class="btn btn-outline-primary">Buat versi {{ $report->current_version + 1 }}</button></form></div></div>@endif
 </div></div>
 @endsection
-@push('scripts')<script src="{{ asset('js/report.js') }}?v={{ config('vfa.version') }}"></script>@endpush
+@push('scripts')<script src="{{ asset_v('js/report.js') }}"></script>@endpush

@@ -6,11 +6,11 @@ Pemeriksaan bergerak dari kasus, ke barang bukti, ke analisis, ke laporan, lalu 
 
 ## 1. Kasus dan barang bukti
 
-Buat kasus dari menu **Cases**, lalu pilih **Tambah barang bukti**. Isi data penerimaan, letakkan satu atau beberapa video, dan tekan **Mulai unggah**. Bila pihak penyerah memberi hash SHA-256, isikan di kolom berkas yang bersangkutan; perbedaan hash langsung ditandai merah dan dicatat. Unggahan yang terputus dilanjutkan dari potongan terakhir selama halaman belum ditutup.
+Buat kasus dari menu **Kasus**, lalu pilih **Tambah barang bukti**. Isi data penerimaan, letakkan satu atau beberapa video, dan tekan **Mulai unggah**. Bila pihak penyerah memberi hash SHA-256, isikan di kolom berkas yang bersangkutan; perbedaan hash langsung ditandai merah dan dicatat. Unggahan yang terputus dilanjutkan dari potongan terakhir selama halaman belum ditutup.
 
 Setelah diterima, berkas asli dikunci read-only. Sistem menghitung ulang hash dari disk, membuat salinan kerja, dan membaca video dengan FFprobe. Format yang tidak dapat diputar browser mendapat pratinjau MP4, yang tidak pernah dipakai sebagai bahan analisis.
 
-Tombol **VERIFY EVIDENCE INTEGRITY** menghitung ulang SHA-256 berkas asli. Bila hasilnya berbeda, halaman menampilkan peringatan merah, peristiwa dicatat, dan analisis baru ditolak.
+Tombol **Verifikasi integritas** menghitung ulang SHA-256 berkas asli. Bila hasilnya berbeda, halaman menampilkan peringatan merah, peristiwa dicatat, dan analisis baru ditolak.
 
 ## 2. Menjalankan analisis
 
@@ -20,9 +20,11 @@ Pada halaman barang bukti, atur parameter lalu tekan **Mulai analisis**. Langkah
 
 ![Ruang kerja](images/analysis.jpg)
 
-Pemutar video, penampil frame, dan timeline selalu berada di atas. Klik tanda pada timeline untuk membuka frame terkait. Penampil frame menampilkan PNG lossless resolusi asli yang dapat diperbesar, diunduh, dan ditandai dengan catatan. Frame yang ditandai ikut dicetak pada laporan.
+Pemutar video, penampil frame, dan timeline selalu berada di atas. Klik tanda atau posisi mana pun pada timeline untuk membuka frame terkait; baris **Cuplikan** menampilkan frame tersimpan yang terdekat dengan posisi itu. Posisi video selalu ditulis sebagai kode waktu dan nomor frame, misalnya `00:00:04.800 f120`. Penampil frame menampilkan PNG lossless resolusi asli yang dapat diperbesar, diunduh, dan ditandai dengan catatan. Frame yang ditandai ikut dicetak pada laporan.
 
 Setiap temuan memisahkan **fakta terukur** dari **interpretasi teknis**. Tingkat *tinggi* berarti polanya kuat dan sulit muncul kebetulan, *sedang* berarti perlu diperiksa, *rendah* berarti lazim terjadi secara wajar, dan *informasi* bukan anomali. Tingkat ini bukan probabilitas.
+
+Warna hijau hanya dipakai untuk hal yang sudah diverifikasi atau disahkan, seperti hash yang cocok dan laporan yang disetujui. "No Significant Anomaly Detected" sengaja diberi penanda netral karena tidak adanya temuan tidak membuktikan bahwa video asli.
 
 Tab **Frame** memuat galeri, adegan, dan perbandingan dua frame. Tab **Metode** memuat parameter, pengukuran, dan keterbatasan tiap metode. Tab **Asisten** menjelaskan hasil; jawabannya tidak ikut dicetak pada laporan.
 

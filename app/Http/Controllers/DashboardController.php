@@ -33,24 +33,28 @@ class DashboardController extends Controller
         $classes = $jobs()->where('status', 'completed')->selectRaw('classification, COUNT(*) n')->groupBy('classification')->pluck('n', 'classification');
 
         return view('dashboard', [
+            'tasks' => [
+                ['Menunggu review', $reports()->whereIn('status', ['submitted', 'under_review'])->count(), $user->can('reports.review') ? route('review.index') : route('reports.index')],
+                ['Analisis berlangsung', $jobs()->whereIn('status', ['queued', 'running'])->count(), route('analyses.index')],
+                ['Analisis gagal', $jobs()->where('status', 'failed')->count(), route('analyses.index')],
+            ],
             'stats' => [
-                ['Total kasus', $cases()->count(), 'folder2', route('cases.index')],
-                ['Barang bukti video', $evidence()->count(), 'camera-video', route('evidence.index')],
-                ['Video diperiksa', $evidence()->whereHas('analyses', fn ($q) => $q->where('status', 'completed'))->count(), 'film', route('evidence.index')],
-                ['Analisis berlangsung', $jobs()->whereIn('status', ['queued', 'running'])->count(), 'hourglass-split', route('analyses.index')],
-                ['Analisis selesai', $jobs()->where('status', 'completed')->count(), 'check2-circle', route('analyses.index')],
-                ['Analisis gagal', $jobs()->where('status', 'failed')->count(), 'x-circle', route('analyses.index')],
-                ['Temuan anomali', $findings()->count(), 'exclamation-triangle', route('analyses.index')],
-                ['Laporan diterbitkan', $reports()->where('status', 'published')->count(), 'file-earmark-check', route('reports.index')],
-                ['Menunggu review', $reports()->whereIn('status', ['submitted', 'under_review'])->count(), 'clipboard-check', $user->can('reports.review') ? route('review.index') : route('reports.index')],
+                ['Total kasus', $cases()->count(), route('cases.index')],
+                ['Barang bukti video', $evidence()->count(), route('evidence.index')],
+                ['Video diperiksa', $evidence()->whereHas('analyses', fn ($q) => $q->where('status', 'completed'))->count(), route('evidence.index')],
+                ['Analisis selesai', $jobs()->where('status', 'completed')->count(), route('analyses.index')],
+                ['Temuan anomali', $findings()->count(), route('analyses.index')],
+                ['Laporan diterbitkan', $reports()->where('status', 'published')->count(), route('reports.index')],
             ],
             'charts' => [
                 'months' => $months->map(fn ($m) => $m->translatedFormat('M Y'))->all(),
                 'analyses' => $monthly($jobs()->where('status', 'completed'), 'finished_at'),
                 'cases' => $monthly($cases(), 'created_at'),
-                'formats' => $evidence()->selectRaw('UPPER(extension) k, COUNT(*) n')->groupBy('extension')->pluck('n', 'k'),
-                'findings' => $findings()->join('analysis_methods as m', 'm.id', '=', 'manipulation_indicators.analysis_method_id')->selectRaw('m.name k, COUNT(*) n')->groupBy('m.name')->orderByDesc('n')->pluck('n', 'k'),
-                'results' => collect(ForensicReport::CLASSIFICATIONS)->mapWithKeys(fn ($label, $code) => [$label => $classes[$code] ?? 0]),
+            ],
+            'ranks' => [
+                'Format video' => $evidence()->selectRaw('UPPER(extension) k, COUNT(*) n')->groupBy('extension')->orderByDesc('n')->pluck('n', 'k'),
+                'Temuan per metode' => $findings()->join('analysis_methods as m', 'm.id', '=', 'manipulation_indicators.analysis_method_id')->selectRaw('m.name k, COUNT(*) n')->groupBy('m.name')->orderByDesc('n')->pluck('n', 'k'),
+                'Klasifikasi hasil pemeriksaan' => collect(ForensicReport::CLASSIFICATIONS)->mapWithKeys(fn ($label, $code) => [$label => $classes[$code] ?? 0]),
             ],
             'recent' => $jobs()->with('evidence.case', 'requester')->latest('id')->limit(8)->get(),
             'engine' => Cache::remember('vfa.health', 15, fn () => $engine->health() ?? false),

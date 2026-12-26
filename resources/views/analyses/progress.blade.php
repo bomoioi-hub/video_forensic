@@ -12,4 +12,4 @@
 @endif
 </div></div>
 @endsection
-@push('scripts')<script src="{{ asset('js/progress.js') }}?v={{ config('vfa.version') }}"></script>@endpush
+@push('scripts')<script src="{{ asset_v('js/progress.js') }}"></script>@endpush
