@@ -19,8 +19,8 @@ use Illuminate\Support\Str;
 class AnalysisController extends Controller
 {
     public const MODULES = [
-        'frames' => ['Frame Analysis', 'Galeri, penampil, dan perbandingan frame', 'images'], 'audio' => ['Audio Forensics', 'Waveform, spektrogram, dan sinkronisasi', 'soundwave'],
-        'deepfake' => ['Deepfake Detection', 'Hasil model deteksi lokal', 'person-bounding-box'], 'timeline' => ['Forensic Timeline', 'Seluruh temuan pada garis waktu', 'bar-chart-steps'],
+        'frames' => ['Analisis frame', 'Galeri, penampil, dan perbandingan frame', 'images'], 'audio' => ['Forensik audio', 'Waveform, spektrogram, dan sinkronisasi', 'soundwave'],
+        'deepfake' => ['Deteksi deepfake', 'Hasil model deteksi lokal', 'person-bounding-box'], 'timeline' => ['Timeline forensik', 'Seluruh temuan pada garis waktu', 'bar-chart-steps'],
     ];
 
     public function __construct(private Ledger $ledger) {}
@@ -74,7 +74,12 @@ class AnalysisController extends Controller
         $analysis->load('results.method', 'scenes', 'audio', 'deepfakes.model', 'metadata', 'reports');
         $indicators = $analysis->indicators()->with('method')->orderByRaw("CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END")->orderBy('start_time')->get();
 
-        return view('analyses.show', ['job' => $analysis, 'evidence' => $analysis->evidence, 'indicators' => $indicators, 'conclusion' => $conclusion->classify($analysis),
+        // Cuplikan pada garis waktu: frame tersimpan yang paling dekat dengan tengah tiap ruas.
+        $saved = $analysis->frames()->whereNotNull('thumb')->orderBy('timestamp')->get(['frame_number', 'timestamp', 'thumb']);
+        [$from, $to] = [(float) $analysis->frames_summary['first_pts'], (float) $analysis->frames_summary['last_pts']];
+        $strip = $saved->isEmpty() ? collect() : collect(range(0, 13))->map(fn ($i) => $saved->sortBy(fn ($f) => abs($f->timestamp - ($from + ($to - $from) * ($i + 0.5) / 14)))->first());
+
+        return view('analyses.show', ['strip' => $strip, 'job' => $analysis, 'evidence' => $analysis->evidence, 'indicators' => $indicators, 'conclusion' => $conclusion->classify($analysis),
             'topics' => Assistant::TOPICS, 'messages' => $analysis->messages()->with('user')->latest('id')->limit(20)->get()->reverse(),
             'tab' => in_array($request->query('tab'), ['overview', 'frames', 'methods', 'audio', 'deepfake', 'timeline', 'metadata', 'assistant'], true) ? $request->query('tab') : 'overview',
             'timeline' => $analysis->timeline()->orderBy('start_time')->get()->map(fn ($e) => ['id' => $e->id, 'lane' => $e->lane, 'title' => $e->title, 'severity' => $e->severity,

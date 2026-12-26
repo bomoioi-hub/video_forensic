@@ -21,7 +21,10 @@
             image.src = f.image;
             $('frame-time').textContent = f.time;
             const m = f.metrics;
-            $('frame-info').textContent = `Adegan ${f.scene ?? '–'} · ${f.type}-frame${f.key ? ' (keyframe)' : ''} · ${f.width}×${f.height} · ${VFA.number(f.bytes, 0)} byte · kecerahan ${VFA.number(m.luma, 1)} · beda ${VFA.number(m.mad, 2)} · SSIM ${VFA.number(m.ssim)} · gerak ${VFA.number(m.flow, 2)} · pHash ${f.phash || '–'}${f.findings.length ? ` · Temuan: ${f.findings.map((x) => x.title).join(', ')}` : ''}${f.note ? ` · Catatan: ${f.note}` : ''}`;
+            const cells = {Adegan: f.scene ?? '–', Jenis: `${f.type}${f.key ? ' (keyframe)' : ''}`, Resolusi: `${f.width}×${f.height}`, 'Ukuran (byte)': VFA.number(f.bytes, 0), Kecerahan: VFA.number(m.luma, 1), Beda: VFA.number(m.mad, 2), SSIM: VFA.number(m.ssim), Gerak: VFA.number(m.flow, 2), pHash: f.phash || '–'};
+            const extra = [['Temuan pada frame ini', f.findings.map((v) => v.title).join(', ')], ['Catatan', f.note]].filter(([, v]) => v);
+            $('frame-info').replaceChildren(el('dl', {class: 'metrics'}, ...Object.entries(cells).map(([k, v]) => el('div', {}, el('dt', {text: k}), el('dd', {text: v})))),
+                ...extra.map(([k, v]) => el('div', {class: 'small mt-2'}, el('span', {class: 'mute', text: `${k}: `}), v)));
             $('frame-download').href = `${f.image}?download=1`;
             if ($('frame-mark')) $('frame-mark').firstElementChild.className = `bi bi-bookmark${f.bookmarked ? '-fill text-primary' : ''}`;
             if (seek && player.readyState) player.currentTime = Math.max(0, f.seconds - first) + 0.001;
@@ -54,24 +57,32 @@
     /* ---- Timeline ---- */
     const names = {scene: 'Adegan', visual: 'Visual', audio: 'Audio', metadata: 'Metadata', deepfake: 'Deepfake'};
     const x = (t) => Math.min(100, Math.max(0, (t - first) / span * 100));
-    const tracks = [];
+    const tracks = [], playhead = el('b');
+    const row = (name, kind, track) => { const line = el('div', {class: 'cursor'}); track.append(line); tracks.push(line); lanes.append(el('div', {class: `lane ${kind}`}, el('div', {class: 'lane-name', text: name}), track)); return line; };
+    const seekable = (track) => { track.addEventListener('click', (ev) => { const box = track.getBoundingClientRect(); jump(first + (ev.clientX - box.left) / box.width * span); }); return track; };
+    /* Penggaris waktu: tiap angka tepat pada posisinya, dan kepala putar membawa kode waktunya. */
+    row('', 'ruler', seekable(el('div', {class: 'lane-track'}, ...[0, 0.25, 0.5, 0.75, 1].map((p) => el('span', {class: `tick${p === 1 ? ' end' : ''}`, style: `left:${p * 100}%`, text: time(first + span * p)}))))).append(playhead);
+    const strip = JSON.parse(lanes.dataset.strip);
+    if (strip.length) row('Cuplikan', 'film', seekable(el('div', {class: 'lane-track'}, ...strip.map((f) => el('img', {src: f.src, alt: '', title: `Frame ${f.frame}`, draggable: 'false'})))));
     for (const [key, label] of Object.entries(names)) {
         const track = el('div', {class: 'lane-track'});
         const rank = {info: 0, low: 1, medium: 2, high: 3};
         for (const e of events.filter((v) => v.lane === key).sort((a, b) => rank[a.severity] - rank[b.severity])) { // yang berat di atas
             const scene = key === 'scene';
-            const mark = el('button', {class: `mark ${scene ? 'scene' : `mark-${e.severity}`}`, title: `${e.title} · ${time(e.start)}`, 'aria-label': `${e.title} pada ${time(e.start)}`, style: `left:${x(e.start)}%;width:${Math.max(0, x(e.end) - x(e.start))}%`, text: scene ? e.scene : ''});
+            const mark = el('button', {class: `mark ${scene ? 'scene' : `mark-${e.severity}`}`, title: `${e.title} · ${time(e.start)}${e.frame === null ? '' : ` · f${e.frame}`}`, 'aria-label': `${e.title} pada ${time(e.start)}`, style: `left:${x(e.start)}%;width:${Math.max(0, x(e.end) - x(e.start))}%`, text: scene ? e.scene : ''});
             mark.addEventListener('click', (ev) => { ev.stopPropagation(); open(e.frame ?? 0); if (e.finding) highlight(e.finding); });
             track.append(mark);
         }
-        track.addEventListener('click', (ev) => { const box = track.getBoundingClientRect(); jump(first + (ev.clientX - box.left) / box.width * span); });
+        seekable(track);
         const line = el('div', {class: 'cursor'});
         track.append(line);
         tracks.push(line);
         lanes.append(el('div', {class: 'lane', 'data-lane': key}, el('div', {class: 'lane-name', text: label}), track));
     }
-    lanes.append(el('div', {class: 'axis'}, ...[0, 0.25, 0.5, 0.75, 1].map((p) => el('span', {text: time(first + span * p).slice(0, -2)}))));
-    const cursor = (t) => tracks.forEach((c) => { c.style.left = `${x(t)}%`; });
+    const cursor = (t) => {
+        playhead.textContent = time(t);
+        tracks.forEach((c) => { c.style.left = `${x(t)}%`; c.classList.toggle('flip', x(t) > 80); });
+    };
     const jump = async (t) => open(await frameAt(t));
     player.addEventListener('timeupdate', () => { if (!player.paused) cursor(player.currentTime + first); });
     $('grab').addEventListener('click', () => { player.pause(); jump(player.currentTime + first); });
@@ -93,7 +104,7 @@
         const node = $(`finding-${id}`);
         if (!node) return;
         bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-tab=overview]')).show();
-        node.animate([{background: '#e8eef7'}, {background: '#fff'}], 1600);
+        node.animate([{background: '#e9e9eb'}, {background: '#fff'}], 1600);
         node.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     }
     document.querySelectorAll('[data-lane-filter]').forEach((c) => c.addEventListener('change', () => {
@@ -111,7 +122,7 @@
             const r = await VFA.request(`${ws.dataset.frames}?page=${p}&filter=${$('gallery-filter').value}`);
             page = r.page; pages = r.pages;
             const reason = {scene: 'Adegan', finding: 'Temuan', finding_context: 'Pembanding', interval: 'Berkala', bookmark: 'Ditandai'};
-            $('gallery').replaceChildren(...r.data.map((f) => el('button', {class: 'thumb', title: f.note || '', onclick: () => { open(f.frame); ws.scrollIntoView({behavior: 'smooth'}); }}, el('img', {src: f.thumb, alt: `Frame ${f.frame}`, loading: 'lazy'}), el('span', {text: `${f.frame} · ${f.time.slice(3)}`}), el('span', {class: 'mute pt-0', text: f.bookmarked ? 'Ditandai' : reason[f.reason] || f.reason}))));
+            $('gallery').replaceChildren(...r.data.map((f) => el('button', {class: 'thumb', title: f.note || '', onclick: () => { open(f.frame); ws.scrollIntoView({behavior: 'smooth'}); }}, el('img', {src: f.thumb, alt: `Frame ${f.frame}`, loading: 'lazy'}), el('span', {class: 'mono', text: `${f.time.slice(3)} f${f.frame}`}), el('span', {class: 'mute pt-0', text: f.bookmarked ? 'Ditandai' : reason[f.reason] || f.reason}))));
             if (!r.total) $('gallery').append(el('div', {class: 'mute', text: 'Tidak ada frame pada saringan ini.'}));
             $('page-info').textContent = `Halaman ${page} dari ${pages} (${r.total} frame)`;
             $('prev-page').disabled = page <= 1; $('next-page').disabled = page >= pages;
@@ -141,13 +152,14 @@
     }));
 
     /* ---- Grafik ---- */
-    Chart.defaults.color = '#667085';
+    Chart.defaults.locale = 'id-ID';
+    Chart.defaults.color = '#6b6b70';
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.animation = false;
     let series = null;
     const drawn = new Set();
     const line = (canvas, t, values, extra = {}) => new Chart(canvas, {type: 'line', data: {datasets: [{data: t.map((v, i) => ({x: v, y: values[i]})), borderColor: '#12305a', borderWidth: 1.2, pointRadius: 0, pointHitRadius: 6}]},
-        options: {parsing: false, interaction: {mode: 'nearest', axis: 'x', intersect: false}, scales: {x: {type: 'linear', min: t[0], max: t[t.length - 1], ticks: {callback: (v) => `${v} s`}, grid: {display: false}}, y: {grid: {color: '#eef1f5'}}}, plugins: {legend: {display: false}, tooltip: {callbacks: {title: (i) => time(i[0].parsed.x)}}}, onClick: (e, hit, chart) => jump(chart.scales.x.getValueForPixel(e.x)), ...extra}});
+        options: {parsing: false, interaction: {mode: 'nearest', axis: 'x', intersect: false}, scales: {x: {type: 'linear', min: t[0], max: t[t.length - 1], ticks: {callback: (v) => `${VFA.number(v, 2)} s`}, grid: {display: false}}, y: {grid: {color: '#efeff0'}}}, plugins: {legend: {display: false}, tooltip: {callbacks: {title: (i) => time(i[0].parsed.x)}}}, onClick: (e, hit, chart) => jump(chart.scales.x.getValueForPixel(e.x)), ...extra}});
     async function charts(tab) {
         if (drawn.has(tab) || !['methods', 'audio'].includes(tab)) return;
         drawn.add(tab);
@@ -155,7 +167,7 @@
         if (tab === 'methods') document.querySelectorAll('canvas[data-series]').forEach((c) => line(c, series.series.time, series.series[c.dataset.series]));
         if (tab === 'audio' && series.waveform && $('waveform')) {
             const w = series.waveform, points = (a) => w.t.map((v, i) => ({x: v, y: a[i]}));
-            new Chart('waveform', {type: 'line', data: {datasets: [{data: points(w.max), borderColor: '#12305a', borderWidth: 0.6, pointRadius: 0, fill: 1, backgroundColor: '#12305a'}, {data: points(w.min), borderColor: '#12305a', borderWidth: 0.6, pointRadius: 0}]}, options: {parsing: false, events: ['click'], scales: {x: {type: 'linear', min: w.t[0], max: w.t[w.t.length - 1], grid: {display: false}, ticks: {callback: (v) => `${v} s`}}, y: {min: -1, max: 1, grid: {color: '#eef1f5'}}}, plugins: {legend: {display: false}, tooltip: {enabled: false}}, onClick: (e, hit, chart) => jump(chart.scales.x.getValueForPixel(e.x))}});
+            new Chart('waveform', {type: 'line', data: {datasets: [{data: points(w.max), borderColor: '#12305a', borderWidth: 0.6, pointRadius: 0, fill: 1, backgroundColor: '#12305a'}, {data: points(w.min), borderColor: '#12305a', borderWidth: 0.6, pointRadius: 0}]}, options: {parsing: false, events: ['click'], scales: {x: {type: 'linear', min: w.t[0], max: w.t[w.t.length - 1], grid: {display: false}, ticks: {callback: (v) => `${VFA.number(v, 2)} s`}}, y: {min: -1, max: 1, grid: {color: '#efeff0'}}}, plugins: {legend: {display: false}, tooltip: {enabled: false}}, onClick: (e, hit, chart) => jump(chart.scales.x.getValueForPixel(e.x))}});
             line('rms', series.rms.t, series.rms.db);
         }
     }

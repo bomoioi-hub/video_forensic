@@ -4,7 +4,7 @@ Proyek ini sengaja tidak menyertakan atau merekomendasikan model tertentu, karen
 
 1. Buat folder `python-engine/models/nama-model/` dan letakkan berkas `.onnx` di dalamnya.
 2. Salin `python-engine/models/manifest.example.json` menjadi `manifest.json` di folder yang sama, lalu isi sesuai dokumentasi model.
-3. Buka **System Settings → Model deteksi deepfake → Pindai folder model**.
+3. Buka **Pengaturan sistem → Model deteksi deepfake → Pindai folder model**.
 4. Bila statusnya `READY`, tekan **Aktifkan**. Model baru selalu nonaktif, dan model yang bobotnya berubah dinonaktifkan kembali.
 
 | Kunci | Arti |

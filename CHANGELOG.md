@@ -1,5 +1,16 @@
 # Catatan perubahan
 
+## Belum dirilis
+
+Tampilan dirapikan tanpa mengubah rute, izin, atau logika analisis.
+
+- Timeline forensik menjadi pusat halaman analisis: latar gelap, penggaris waktu yang tepat posisi, baris cuplikan, dan kepala putar berkode waktu.
+- "No Significant Anomaly Detected" tidak lagi hijau, agar tidak terbaca sebagai pernyataan bahwa video asli.
+- Dasbor menonjolkan pekerjaan yang menunggu; tiga grafik batang diganti daftar ringkas.
+- Riwayat analisis pada halaman barang bukti tidak lagi terpotong.
+- Menu, tombol, dan penomoran halaman memakai bahasa Indonesia. Istilah klasifikasi dan status laporan tetap.
+- CSS dan JS dimuat ulang otomatis oleh browser setelah berkasnya berubah.
+
 ## 1.0.2 – 2026-12-17
 
 Installer dan seluruh skrip Windows kini diuji otomatis pada Windows dengan XAMPP 8.2.12 sungguhan. Perbaikan yang lahir dari uji itu:

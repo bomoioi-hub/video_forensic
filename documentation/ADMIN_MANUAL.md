@@ -9,11 +9,11 @@
 | Investigator | Kasus yang ia tangani, buat, atau pegang barang buktinya; analisis; laporan |
 | Reviewer | Membaca semua kasus; meninjau, menyetujui, dan menerbitkan laporan |
 
-Super Admin dapat mengubah izin tiga peran lain pada **User Management**. Pengguna tidak dihapus, melainkan dinonaktifkan, agar namanya tetap terbaca pada riwayat.
+Super Admin dapat mengubah izin tiga peran lain pada **Manajemen pengguna**. Pengguna tidak dihapus, melainkan dinonaktifkan, agar namanya tetap terbaca pada riwayat.
 
 ## Pengaturan
 
-**System Settings** memuat identitas aplikasi dan institusi, logo, kop, footer, watermark, awalan nomor laporan, alamat QR Code, nilai bawaan analisis, dan mode asisten. Pengaturan rahasia (kata sandi database, token, kunci API) hanya berada di `.env`. Perubahan identitas tidak mengubah laporan yang sudah dibuat.
+**Pengaturan sistem** memuat identitas aplikasi dan institusi, logo, kop, footer, watermark, awalan nomor laporan, alamat QR Code, nilai bawaan analisis, dan mode asisten. Pengaturan rahasia (kata sandi database, token, kunci API) hanya berada di `.env`. Perubahan identitas tidak mengubah laporan yang sudah dibuat.
 
 ## Asisten AI
 
@@ -27,7 +27,7 @@ Mode bawaan tidak memakai model bahasa. Untuk **AI lokal**, pasang Ollama, unduh
 
 `start_queue.bat` menjalankan `php artisan vfa:maintenance` saat mulai: menandai analisis yang terputus dan menghapus unggahan terbengkalai serta cache frame yang lebih tua dari `VFA_TEMP_DAYS`. Agar berjalan tiap jam, daftarkan `php artisan schedule:run` setiap menit pada Windows Task Scheduler. Barang bukti, hasil, dan laporan tidak pernah dihapus otomatis.
 
-Audit log dan log aplikasi berada di **System Settings**. Tekan **Periksa rantai** secara berkala, atau jalankan `php artisan vfa:check`.
+Audit log dan log aplikasi berada di **Pengaturan sistem**. Tekan **Periksa rantai** secara berkala, atau jalankan `php artisan vfa:check`.
 
 ## Kinerja
 
